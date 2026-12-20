@@ -1,11 +1,12 @@
 package com.kleinercode.fabric.zoneprotector;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -24,7 +25,7 @@ public final class ZoneCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(literal("zone")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_MODERATORS)) // Must be op level 1
-                .then(literal(Constants.CommandMode.LIST.toString())
+                .then(argument(Constants.ZoneCommandMode.LIST.toString(), StringArgument.string())
                         .executes(context -> {
                             ZonePersistentState serverState = ZonePersistentState.getServerState(context.getSource().getServer());
                             if (serverState.getZones().isEmpty()) {
@@ -41,22 +42,22 @@ public final class ZoneCommand {
                             return 1;
                         })
                 )
-                .then(literal(Constants.CommandMode.PROTECT.toString())
+                .then(Commands.argument(Constants.ZoneCommandMode.PROTECT.toString(), StringArgument.string())
                         .then(argument("pos1", BlockPosArgument.blockPos())
                         .then(argument("pos2", BlockPosArgument.blockPos())
                                 .executes(context -> commonCreateZone(context, "Unnamed Zone"))
-                                .then(argument("zone_name", StringArgumentType.string())
-                                    .executes(context -> commonCreateZone(context, StringArgumentType.getString(context, "zone_name")))
+                                .then(argument("zone_name", StringArgument.string())
+                                    .executes(context -> commonCreateZone(context, StringArgument.getString(context, "zone_name")))
                                 )
                         ))
                 )
-                .then(literal(Constants.CommandMode.UNPROTECT.toString())
-                        .then(literal("by_name")
-                                .then(argument("zone_name", StringArgumentType.string())
+                .then(argument(Constants.ZoneCommandMode.UNPROTECT.toString(), StringArgument.string())
+                        .then(argument("by_name", StringArgument.string())
+                                .then(argument("zone_name", StringArgument.string())
                                         .executes( context -> {
                                             List<Zone> zones = ZonePersistentState.getServerState(context.getSource().getServer()).getZones();
                                             List<String> zoneNames = new java.util.ArrayList<>(Collections.emptyList());
-                                            String requestedName = StringArgumentType.getString(context, "zone_name");
+                                            String requestedName = StringArgument.getString(context, "zone_name");
 
                                             for (Zone zone : zones) {
                                                 zoneNames.add(zone.zoneName);
@@ -97,7 +98,7 @@ public final class ZoneCommand {
                                         )
                                 )
                         )
-                        .then(literal("by_coords")
+                        .then(argument("by_coords", StringArgument.string())
                             .then(argument("pos1", BlockPosArgument.blockPos())
                             .then(argument("pos2", BlockPosArgument.blockPos())
                                 .executes(context -> {

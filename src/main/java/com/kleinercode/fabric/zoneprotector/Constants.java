@@ -111,7 +111,7 @@ public class Constants {
             Items.ZOMBIFIED_PIGLIN_SPAWN_EGG
     );
 
-    public enum CommandMode {
+    public enum ZoneCommandMode {
         LIST,
         PROTECT,
         UNPROTECT;
