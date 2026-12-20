@@ -3,9 +3,12 @@ package com.kleinercode.fabric.zoneprotector;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -20,7 +23,7 @@ public final class ZoneCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(literal("zone")
-                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.MODERATORS))) // Must be op level 1
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_MODERATORS)) // Must be op level 1
                 .then(literal(Constants.CommandMode.LIST.toString())
                         .executes(context -> {
                             ZonePersistentState serverState = ZonePersistentState.getServerState(context.getSource().getServer());
